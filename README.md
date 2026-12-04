@@ -97,7 +97,7 @@ Web アプリは GitHub Pages、API は Docker の `server:3000` を Cloudflare 
 
 GitHub リポジトリ変数 `QUICK_TUNNEL_URL` に発行された HTTPS URL（例: `https://example-random.trycloudflare.com`）を設定し、`.github/workflows/deploy-pages.yml` を実行します。Pages の Source は GitHub Actions に設定します。ワークフローは `packages/web/public/config.json` に `{ "apiBaseUrl": "https://example-random.trycloudflare.com" }` を生成します。画面は起動前にこのファイルをキャッシュなしで取得し、API の `/api` を追加してアクセスします。URL 変更時は変数更新後に再デプロイします。生成ファイルと `.env` はコミットしません。
 
-API・DB・Bot の起動、Quick Tunnel の開始、URL 取得、変数更新と Pages 再デプロイはワークスペースの `reverse-proxy/scripts/quick-tunnels.py` がまとめて行います。`web-dev-server` は開発用です。
+API・DB・Bot の起動、Quick Tunnel の開始、URL 取得、変数更新と Pages 再デプロイはワークスペースの `web-publishing/scripts/quick-tunnels.py` がまとめて行います。`web-dev-server` は開発用です。
 
 疎通確認はトンネル URL の `/api/health`（JSON）で行います。ローカル開発では従来どおり Vite の `/api` プロキシを利用します。本番の設定が欠落・不正な場合はエラーを表示し、旧リバプロへ接続しません。
 
