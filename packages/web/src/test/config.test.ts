@@ -11,12 +11,12 @@ it('loads the Pages base path without caching and appends the API path', async (
   vi.stubEnv('BASE_URL', '/discord-gamble-bot/');
   const fetch = vi.fn().mockResolvedValue({
     ok: true,
-    json: async () => ({ apiBaseUrl: 'https://example.trycloudflare.com/' }),
+    json: async () => ({ apiBaseUrl: 'https://example.reisun.dev/' }),
   });
   vi.stubGlobal('fetch', fetch);
   await loadConfig();
   expect(fetch).toHaveBeenCalledWith('/discord-gamble-bot/config.json', { cache: 'no-store' });
-  expect(getApiBaseUrl()).toBe('https://example.trycloudflare.com/api');
+  expect(getApiBaseUrl()).toBe('https://example.reisun.dev/api');
 });
 
 it.each(['http://example.test', 'https://user:password@example.test', 'https://example.test/?q=x'])(
