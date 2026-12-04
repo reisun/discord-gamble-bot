@@ -32,7 +32,7 @@ export function createApp() {
   app.use(morgan('combined', { stream: { write: (msg) => logger.info(msg.trim()) } }));
   app.use(express.json());
 
-  // --- 公開 API（Quick Tunnel 経由、トークン認証） ---
+  // --- 公開 API（固定 Cloudflare Tunnel 経由、トークン認証） ---
   app.use('/api/auth', authRouter);
   app.use('/api/guilds', guildsRouter);
   app.use('/api/events', eventsRouter);
