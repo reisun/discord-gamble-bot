@@ -70,7 +70,7 @@ docker compose up -d --build
 
 > サーバーは起動時にマイグレーションを自動実行します。
 
-Bot の接続先は `BOT_API_BASE_URL=http://server:3002` が既定です。旧 `API_BASE_URL` は使用しません。内部ポート 3002 は Compose ネットワーク内だけで使用し、公開ポートや Quick Tunnel の接続先には指定しないでください。
+Bot の接続先は `BOT_API_BASE_URL=http://server:3002` が既定です。旧 `API_BASE_URL` は使用しません。内部ポート 3002 は Compose ネットワーク内だけで使用し、公開ポートや Cloudflare Tunnel の接続先には指定しないでください。
 
 > bot コンテナは起動時にスラッシュコマンドを Discord へ自動登録します。
 
@@ -91,13 +91,13 @@ curl http://127.0.0.1:3000/api/health
 
 ### 構成と接続設定
 
-Web アプリは GitHub Pages、API は Docker の `server:3000` を Cloudflare Quick Tunnel 経由で公開します。共有リバプロや共有 Docker ネットワークは不要です。公開リスナー（3000）には `/internal` を登録しません。Bot 専用リスナー（3002）は Docker 内部のみで使用し、ホスト側へ公開しません。
+Web アプリは GitHub Pages、API は Docker の `server:3000` を固定 URL `https://discord-gamble-bot.reisun.dev` の Cloudflare Tunnel 経由で公開します。共有リバプロや共有 Docker ネットワークは不要です。公開リスナー（3000）には `/internal` を登録しません。Bot 専用リスナー（3002）は Docker 内部のみで使用し、ホスト側へ公開しません。
 
 `.env` の `CORS_ALLOWED_ORIGINS` は `https://reisun.github.io`（Compose 既定値）、`WEB_APP_BASE_URL` は `https://reisun.github.io/discord-gamble-bot/` に設定します。
 
-GitHub リポジトリ変数 `QUICK_TUNNEL_URL` に発行された HTTPS URL（例: `https://example-random.trycloudflare.com`）を設定し、`.github/workflows/deploy-pages.yml` を実行します。Pages の Source は GitHub Actions に設定します。ワークフローは `packages/web/public/config.json` に `{ "apiBaseUrl": "https://example-random.trycloudflare.com" }` を生成します。画面は起動前にこのファイルをキャッシュなしで取得し、API の `/api` を追加してアクセスします。URL 変更時は変数更新後に再デプロイします。生成ファイルと `.env` はコミットしません。
+`.github/workflows/deploy-pages.yml` は固定 URL を既定値として `packages/web/public/config.json` に `{ "apiBaseUrl": "https://discord-gamble-bot.reisun.dev" }` を生成します。Pages の Source は GitHub Actions に設定します。画面は起動前にこのファイルをキャッシュなしで取得し、API の `/api` を追加してアクセスします。通常のビルドに Repository Variable や専用 PAT は不要です。生成ファイルと `.env` はコミットしません。
 
-API・DB・Bot の起動、Quick Tunnel の開始、URL 取得、変数更新と Pages 再デプロイはワークスペースの `web-publishing/scripts/quick-tunnels.py` がまとめて行います。`web-dev-server` は開発用です。
+API と固定トンネルの起動は `python3 ../web-publishing/scripts/named-tunnels.py start discord-gamble-bot` で行います。トンネル再起動でも URL は変わらず、起動時の URL 同期・Pages 再デプロイは行いません。必要時のみ `sync discord-gamble-bot` で公開ヘルス確認と Pages 再デプロイを要求します。詳しくは [固定トンネル手順](./docs/infra/quick-tunnel.md) と `../web-publishing/README.md` を参照してください。`web-dev-server` は開発用です。
 
 疎通確認はトンネル URL の `/api/health`（JSON）で行います。ローカル開発では従来どおり Vite の `/api` プロキシを利用します。本番の設定が欠落・不正な場合はエラーを表示し、旧リバプロへ接続しません。
 
